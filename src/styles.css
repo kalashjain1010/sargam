@@ -9,6 +9,7 @@
   --indigo: #16233f;
   --indigo-2: #24365c;
   --gold: #c4841a;
+  --gold-ink: #85570f;
   --gold-soft: #f6e4c0;
   --leaf: #1b6b44;
   --leaf-soft: #e3f3ea;
@@ -92,7 +93,7 @@ p { margin: 0.55rem 0; }
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-size: 0.72rem;
-  color: var(--gold);
+  color: var(--gold-ink);
   font-weight: 600;
   margin: 0 0 0.4rem;
 }
@@ -177,7 +178,7 @@ p { margin: 0.55rem 0; }
 }
 .path-card.lift:hover { transform: translateY(-3px); border-color: var(--gold); }
 .path-card.is-clear { border-color: #b7d7c4; }
-.path-card .num { color: var(--gold); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.path-card .num { color: var(--gold-ink); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .path-card strong { display: block; font-family: Fraunces, Georgia, serif; font-size: 1.35rem; margin: 4px 0; }
 .path-card em { color: var(--muted); font-style: normal; }
 .path-card.shut { opacity: 0.6; }
@@ -405,7 +406,7 @@ p { margin: 0.55rem 0; }
 .song-card { position: relative; padding-bottom: 52px; }
 .song-card a { min-height: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
 .song-card:hover, .song-grid a:hover { transform: translateY(-3px); border-color: var(--gold); }
-.song-grid em { color: var(--gold); font-style: normal; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.song-grid em { color: var(--gold-ink); font-style: normal; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .song-grid strong { font-family: Fraunces, Georgia, serif; font-size: 1.25rem; }
 .song-grid span { color: var(--muted); font-size: 0.9rem; }
 
@@ -581,7 +582,7 @@ th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; colo
   transition: transform 0.15s, border-color 0.15s;
 }
 .lab-tile:hover { transform: translateY(-3px); border-color: var(--gold); }
-.lab-tile em { display: block; color: var(--gold); font-style: normal; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.lab-tile em { display: block; color: var(--gold-ink); font-style: normal; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .lab-tile strong { display: block; font-family: Fraunces, Georgia, serif; font-size: 1.35rem; margin: 4px 0; }
 .lab-tile span { color: var(--muted); font-size: 0.9rem; }
 
@@ -763,7 +764,7 @@ th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; colo
 }
 .video-card figcaption { margin-bottom: 10px; }
 .video-card strong { display: block; font-family: Fraunces, Georgia, serif; font-size: 1.2rem; }
-.video-card em { color: var(--gold); font-style: normal; font-size: 0.82rem; }
+.video-card em { color: var(--gold-ink); font-style: normal; font-size: 0.82rem; }
 .video-card p { margin: 6px 0 0; color: var(--muted); }
 .video-frame {
   position: relative;
@@ -1139,6 +1140,7 @@ button, a, .chip, .btn, .play-btn { touch-action: manipulation; }
 .tune-stage .verdict.ok { color: #b7e4c7; }
 .tune-stage .verdict.sharp, .tune-stage .verdict.flat { color: #f0c56e; }
 .tune-stage .play-btn.huge { min-height: 64px; font-size: 1.45rem; margin-top: 8px; }
+.tune-stage .play-btn.ghost { color: #f6efe4; }
 .dial {
   position: relative;
   width: min(280px, 100%);
@@ -1235,7 +1237,7 @@ button, a, .chip, .btn, .play-btn { touch-action: manipulation; }
 .tune-card:hover { transform: translateY(-2px); border-color: var(--gold); }
 .tune-card.on { border-color: var(--indigo); background: #fff4e0; }
 .tune-card strong { display: block; font-family: Fraunces, Georgia, serif; font-size: 1.15rem; }
-.tune-card span { display: block; color: var(--gold); font-variant-numeric: tabular-nums; margin: 4px 0; }
+.tune-card span { display: block; color: var(--gold-ink); font-variant-numeric: tabular-nums; margin: 4px 0; }
 .tune-card em { color: var(--muted); font-style: normal; font-size: 0.86rem; }
 
 body.menu-open { overflow: hidden; }
@@ -1285,7 +1287,7 @@ body.menu-open { overflow: hidden; }
 .hunt-card:hover { transform: translateY(-3px); border-color: var(--gold); }
 .hunt-card strong { font-family: Fraunces, Georgia, serif; font-size: 1.25rem; }
 .hunt-card span { color: var(--muted); font-size: 0.9rem; }
-.hunt-card em { margin-top: auto; color: var(--gold); font-style: normal; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.hunt-card em { margin-top: auto; color: var(--gold-ink); font-style: normal; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .hunt-now {
   background: var(--card);
   border: 1px solid var(--line);
