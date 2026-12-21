@@ -58,6 +58,13 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [location.pathname]);
 
   useEffect(() => {
+    const path = location.pathname;
+    if (path.startsWith("/day/")) return;
+    const link = FLAT.find((item) => path === item.to || path.startsWith(`${item.to}/`));
+    document.title = link ? `${link.label} · Sargam` : "Sargam";
+  }, [location.pathname]);
+
+  useEffect(() => {
     document.body.classList.toggle("menu-open", menu);
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setMenu(false);
