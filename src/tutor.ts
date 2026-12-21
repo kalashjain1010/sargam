@@ -230,7 +230,8 @@ async function communityComplete(system: string, history: ChatTurn[]): Promise<s
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "openai",
+      // anonymous tier: one reply per 45 s per network; on 402 the chain falls through to the next provider
+      model: "openai-fast",
       private: true,
       messages: [{ role: "system", content: system }, ...history],
     }),
@@ -422,6 +423,21 @@ export function offlineReply(message: string, snap: StudentSnap): TutorReply {
       source: "offline",
     };
   }
+  if (/\b(octave|same (note|letter)|12th fret)\b|\bfret 12\b/.test(q)) {
+    return {
+      say: "Fret 12 is exactly halfway along the string, so it vibrates twice as fast as the open string. Twice as fast is the same letter, one floor up — an octave. Play open E, then fret 12 on the same string, and listen for the same name.",
+      action: { kind: "link", to: "/day/1", label: "Open Day 1" },
+      source: "offline",
+    };
+  }
+  if (/\b(intervals?|frets?|distance|fifths?|thirds?|5ths?|3rds?)\b/.test(q)) {
+    const n = /\b(5th|fifth)\b/.test(q) ? 7 : /\bminor (3rd|third)\b/.test(q) ? 3 : /\bmajor (3rd|third)\b/.test(q) ? 4 : 7;
+    return {
+      say: `A ${INTERVAL_NAMES[n]} is ${n} frets on one string. Count stairs. Do not guess. Play it, then name it in the ear gym.`,
+      action: { kind: "phrase", job: n === 4 ? "maj3" : n === 3 ? "min3" : "fifth" },
+      source: "offline",
+    };
+  }
   const scaleHit = [...SCALES]
     .sort((a, b) => b.name.length - a.name.length)
     .find((scale) => q.includes(scale.name.toLowerCase()) || q.includes(scale.id.replaceAll("-", " ")));
@@ -432,22 +448,14 @@ export function offlineReply(message: string, snap: StudentSnap): TutorReply {
       source: "offline",
     };
   }
-  if (/\b(chord|harmony|barre|loop|progression|numeral)\b/.test(q)) {
+  if (/\b(chords?|harmony|barres?|loops?|progressions?|numerals?)\b/.test(q)) {
     return {
       say: CHORD_STEPS.slice(0, 3).join(" ") + " Then numerals from the chord that can end the chorus.",
       action: { kind: "link", to: "/chords", label: "Open the chord lab" },
       source: "offline",
     };
   }
-  if (/\b(interval|fret|distance|fifth|third|octave)\b/.test(q)) {
-    const n = /\b(5th|fifth)\b/.test(q) ? 7 : /\bminor 3\b/.test(q) ? 3 : /\bmajor 3\b/.test(q) ? 4 : 7;
-    return {
-      say: `A ${INTERVAL_NAMES[n]} is ${n} frets on one string. Count stairs. Do not guess. Play it, then name it in the ear gym.`,
-      action: { kind: "phrase", job: n === 4 ? "maj3" : n === 3 ? "min3" : "fifth" },
-      source: "offline",
-    };
-  }
-  if (/\b(mode|lydian|mixo|dorian|ionian|aeolian)\b/.test(q)) {
+  if (/\b(modes?|lydian|mixo|mixolydian|dorian|ionian|aeolian)\b/.test(q)) {
     return {
       say: "Same seven notes. New home. That is all a mode is. Like the same room photographed from a different chair. Play C D E F G A B, then rest on D: that is Dorian. The tell is the one step the neighbor scale does not have.",
       action: { kind: "link", to: "/day/10", label: "Open the modes day" },
@@ -461,14 +469,14 @@ export function offlineReply(message: string, snap: StudentSnap): TutorReply {
       source: "offline",
     };
   }
-  if (/\b(song|kesariya|ilahi|wonderwall|perfect)\b/.test(q)) {
+  if (/\b(songs?|kesariya|ilahi|wonderwall|perfect)\b/.test(q)) {
     return {
       say: "Songs in this lab are furniture you can move, not copied melodies. Hear the four-chord loop, name the family, capo until the shapes are easy. A romantic lyric does not pick a scale. Test the 3rd.",
       action: { kind: "link", to: "/songs", label: "Open the song lab" },
       source: "offline",
     };
   }
-  if (/\b(video|youtube|watch)\b/.test(q)) {
+  if (/\b(videos?|youtube|watch)\b/.test(q)) {
     return {
       say: "Pick a teacher for the one idea you are stuck on, then come back and tap the neck. The path still works if you skip the video.",
       action: { kind: "link", to: "/watch", label: "Open videos" },
@@ -493,7 +501,8 @@ function chainFor(settings: TutorSettings): TutorSource[] {
   if (chromePromptApi()) list.push("chrome");
   if (settings.gemini.trim()) list.push("gemini");
   if (settings.groq.trim()) list.push("groq");
-  list.push("community", "offline");
+  // the keyless community endpoint now needs a key for browser calls, so Auto skips it
+  list.push("offline");
   return list;
 }
 

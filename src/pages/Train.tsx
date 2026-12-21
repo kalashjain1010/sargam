@@ -149,7 +149,7 @@ export function TrainPage() {
 
   const provider: { id: TutorProvider; label: string }[] = [
     { id: "auto", label: "Auto" },
-    { id: "community", label: "Free cloud" },
+    { id: "community", label: "Community (may need a key)" },
     { id: "gemini", label: "Gemini" },
     { id: "groq", label: "Groq" },
     { id: "chrome", label: "Chrome" },
@@ -161,7 +161,7 @@ export function TrainPage() {
       <p className="eyebrow">AI trainer</p>
       <h1>Yes — there is an AI coach. It is this page.</h1>
       <p className="lede">
-        Type in ordinary words: “what is a fifth?”, “how do I find chords?”, “train me.” Auto uses a free cloud model — no key. Built-in always works if the cloud is sleepy. Optional Gemini or Groq keys stay in this browser only. Chat cannot hear your acoustic guitar; tap Use microphone for that.
+        Type in ordinary words: “what is a fifth?”, “how do I find chords?”, “train me.” With no key, the built-in coach answers instantly and offline. For open-ended answers, paste a free Gemini key (aistudio.google.com) or Groq key below — it stays in this browser only. Chat cannot hear your acoustic guitar; tap Use microphone for that.
       </p>
       <div className="chips">
         {provider.map((item) => (
