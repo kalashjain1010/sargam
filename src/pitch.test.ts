@@ -2,6 +2,7 @@ import { aRootFret, eRootFret, gripToMidis, kindFromIntervals, preferredBass, sc
 import { detectPitch, estimatePitch, PitchTracker } from "./pitch.ts";
 import { analyzeFreq, jumpsOf, MAJOR, MINOR_PENT, mod12, nearestMidi, OPEN_GRIPS, sameSteps } from "./theory.ts";
 import { nearestOpen, patternOf, TUNINGS } from "./tunings.ts";
+import { dayKey, streakFrom } from "./streak.ts";
 
 function tone(freq: number, sampleRate: number, length: number, harmonics: number[]): Float32Array {
   const buf = new Float32Array(length);
@@ -121,5 +122,15 @@ for (const grip of OPEN_GRIPS) {
   const sounding = gripToMidis(grip.frets).filter((midi): midi is number => midi !== null);
   assert(sounding.some((midi) => mod12(midi) === grip.rootPc), `open ${grip.name} missing root`);
 }
+
+const today = new Date(2026, 0, 10);
+const daysBack = (n: number) => dayKey(new Date(2026, 0, 10 - n));
+assert(dayKey(today) === "2026-01-10", "dayKey pads month and day");
+assert(streakFrom([], today) === 0, "empty streak");
+assert(streakFrom([daysBack(0), daysBack(1), daysBack(2)], today) === 3, "three-day streak through today");
+assert(streakFrom([daysBack(1), daysBack(2)], today) === 2, "streak survives until today is over");
+assert(streakFrom([daysBack(0), daysBack(2)], today) === 1, "gap breaks the streak");
+assert(streakFrom([daysBack(2), daysBack(3)], today) === 0, "missed yesterday resets");
+assert(streakFrom(["2025-12-31", "2026-01-01"], new Date(2026, 0, 1)) === 2, "streak crosses the year boundary");
 
 console.log("pitch and theory checks passed", { a, e2, d3, e4, bright: bright?.freq, clarity: bright?.clarity, g: gMajor.name });
