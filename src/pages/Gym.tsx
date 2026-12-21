@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Fretboard } from "../components/Fretboard.tsx";
+import { isTypingTarget } from "../keys.ts";
 import { playMidi, unlock } from "../audio.ts";
 import { useProgress } from "../progress.tsx";
 import type { GymId } from "../progress.tsx";
@@ -35,6 +36,23 @@ function randomFret(): FretPos & { pc: number } {
   const fret = Math.floor(Math.random() * 13);
   const midi = string.midi + fret;
   return { stringId: string.id, fret, midi, pc: midi % 12 };
+}
+
+const NATURAL_PC: Record<string, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+
+function useKeys(handler: (event: KeyboardEvent) => boolean) {
+  const ref = useRef(handler);
+  useEffect(() => {
+    ref.current = handler;
+  });
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(event.target)) return;
+      if (ref.current(event)) event.preventDefault();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 }
 
 function prettyPos(pos: FretPos): string {
@@ -111,6 +129,12 @@ function Hunt({ hard }: { hard: boolean }) {
     recordGym("hunt", Math.max(1, 200 - Math.round((now - started) / 1000) * 4 - miss.length * 8), targets.length);
   }, [complete, started, miss.length, recordGym, targets.length]);
 
+  useKeys((event) => {
+    if (event.key !== "Enter" || event.target instanceof HTMLButtonElement) return false;
+    deal();
+    return true;
+  });
+
   function deal(nextPc = randomOf(NATURALS)) {
     reported.current = false;
     setPc(nextPc);
@@ -162,6 +186,9 @@ function Hunt({ hard }: { hard: boolean }) {
       <button type="button" className="btn" onClick={() => deal()}>
         New letter
       </button>
+      <p className="kbd-hint">
+        <kbd>Enter</kbd> for a new letter
+      </p>
     </section>
   );
 }
@@ -204,6 +231,45 @@ function Flash({ hard, timed }: { hard: boolean; timed: boolean }) {
     recordGym(timed ? "blitz" : "flash", score, timed ? score : 0);
   }, [over, timed, score, recordGym]);
 
+  function answer(index: number) {
+    if (picked !== null) return;
+    unlock();
+    playMidi(spot.midi, 0.28);
+    setPicked(index);
+    window.setTimeout(() => next(index === spot.pc), 420);
+  }
+
+  function restart() {
+    reported.current = false;
+    setScore(0);
+    setStreak(0);
+    setRound(1);
+    setLeft(timed ? 60 : 0);
+    setOver(false);
+    setPicked(null);
+    setSpot(randomFret());
+  }
+
+  const sharpBoard = usesSharpBoard(spot.pc);
+  useKeys((event) => {
+    if (over) {
+      if (event.key !== "Enter" || event.target instanceof HTMLButtonElement) return false;
+      restart();
+      return true;
+    }
+    if (event.key === " ") {
+      unlock();
+      playMidi(spot.midi, 0.45);
+      return true;
+    }
+    const natural = NATURAL_PC[event.key.toLowerCase()];
+    if (natural === undefined) return false;
+    const pc = event.shiftKey ? (natural + (sharpBoard ? 1 : 11)) % 12 : natural;
+    if (event.shiftKey && ![1, 3, 6, 8, 10].includes(pc)) return false;
+    answer(pc);
+    return true;
+  });
+
   function next(correct: boolean) {
     if (correct) {
       setScore((value) => value + 1 + Math.floor(streak / 3));
@@ -227,22 +293,12 @@ function Flash({ hard, timed }: { hard: boolean; timed: boolean }) {
         <p className="ok-line">
           {score} correct{timed ? " in 60 seconds" : " in 20 flashes"}. Streak died at {streak}.
         </p>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            reported.current = false;
-            setScore(0);
-            setStreak(0);
-            setRound(1);
-            setLeft(timed ? 60 : 0);
-            setOver(false);
-            setPicked(null);
-            setSpot(randomFret());
-          }}
-        >
+        <button type="button" className="btn" onClick={restart}>
           Again
         </button>
+        <p className="kbd-hint">
+          <kbd>Enter</kbd> to go again
+        </p>
       </section>
     );
   }
@@ -264,13 +320,7 @@ function Flash({ hard, timed }: { hard: boolean; timed: boolean }) {
               key={name}
               type="button"
               className={`note-key ${state}`}
-              onClick={() => {
-                if (picked !== null) return;
-                unlock();
-                playMidi(spot.midi, 0.28);
-                setPicked(index);
-                window.setTimeout(() => next(index === spot.pc), 420);
-              }}
+              onClick={() => answer(index)}
             >
               {name}
             </button>
@@ -287,6 +337,9 @@ function Flash({ hard, timed }: { hard: boolean; timed: boolean }) {
       >
         Hear it again
       </button>
+      <p className="kbd-hint">
+        Keys: <kbd>A</kbd>–<kbd>G</kbd> to answer, <kbd>Shift</kbd>+letter for {sharpBoard ? "♯" : "♭"}, <kbd>Space</kbd> to hear it again
+      </p>
     </section>
   );
 }
@@ -370,6 +423,40 @@ function StringsDrill() {
   const target = OPEN_ORDER[step];
   const choices = ["E", "A", "D", "G", "B", "e"];
 
+  function pick(name: string) {
+    unlock();
+    const string = STRINGS[5 - step];
+    if (string) playMidi(string.midi, 0.4);
+    if (name !== target) {
+      setMiss((value) => value + 1);
+      return;
+    }
+    if (step + 1 >= 6) {
+      setDone(true);
+      recordGym("strings", Math.max(1, 60 - miss * 8), 6);
+      return;
+    }
+    setStep((value) => value + 1);
+  }
+
+  function again() {
+    setStep(0);
+    setMiss(0);
+    setDone(false);
+  }
+
+  useKeys((event) => {
+    if (done) {
+      if (event.key !== "Enter" || event.target instanceof HTMLButtonElement) return false;
+      again();
+      return true;
+    }
+    const key = event.key.toLowerCase();
+    if (!["e", "a", "d", "g", "b"].includes(key)) return false;
+    pick(key === "e" ? (target === "e" ? "e" : "E") : key.toUpperCase());
+    return true;
+  });
+
   if (done) {
     const score = Math.max(1, 60 - miss * 8);
     return (
@@ -379,15 +466,7 @@ function StringsDrill() {
           {miss === 0 ? "No misses. That order is the whole guitar." : `${miss} miss${miss === 1 ? "" : "es"}. Score ${score}.`}
         </p>
         <p>Low E, A, D, G, B, high e. The only pair that is not a 4th is G to B, a major 3rd. That is why shapes shift there.</p>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            setStep(0);
-            setMiss(0);
-            setDone(false);
-          }}
-        >
+        <button type="button" className="btn" onClick={again}>
           Again
         </button>
       </section>
@@ -413,26 +492,15 @@ function StringsDrill() {
             key={name}
             type="button"
             className="note-key"
-            onClick={() => {
-              unlock();
-              const string = STRINGS[5 - step];
-              if (string) playMidi(string.midi, 0.4);
-              if (name !== target) {
-                setMiss((value) => value + 1);
-                return;
-              }
-              if (step + 1 >= 6) {
-                setDone(true);
-                recordGym("strings", Math.max(1, 60 - miss * 8), 6);
-                return;
-              }
-              setStep((value) => value + 1);
-            }}
+            onClick={() => pick(name)}
           >
             {name === "e" ? "high e" : name === "E" && step === 0 ? "low E" : name}
           </button>
         ))}
       </div>
+      <p className="kbd-hint">
+        Keys: <kbd>E</kbd> <kbd>A</kbd> <kbd>D</kbd> <kbd>G</kbd> <kbd>B</kbd> <kbd>E</kbd>
+      </p>
     </section>
   );
 }

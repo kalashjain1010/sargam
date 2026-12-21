@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { isTypingTarget, mostVisible } from "../keys.ts";
 import { unlock } from "../audio.ts";
 import { useProgress } from "../progress.tsx";
 
@@ -29,6 +30,7 @@ export function Quiz({
   const [correct, setCorrect] = useState(0);
   const [done, setDone] = useState(false);
   const reported = useRef(false);
+  const root = useRef<HTMLElement>(null);
   const question = questions[index];
   const need = Math.ceil(questions.length * passAt);
 
@@ -62,6 +64,24 @@ export function Quiz({
     setDone(false);
   }
 
+  useEffect(() => {
+    if (done) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(event.target)) return;
+      if (!root.current || mostVisible("[data-quiz]") !== root.current) return;
+      const n = Number(event.key);
+      if (Number.isInteger(n) && n >= 1 && n <= (question?.choices.length ?? 0)) {
+        event.preventDefault();
+        choose(n - 1);
+      } else if (event.key === "Enter" && picked !== null && !(event.target instanceof HTMLButtonElement && !event.target.classList.contains("choice"))) {
+        event.preventDefault();
+        next();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   if (done) {
     const won = correct >= need;
     return (
@@ -89,13 +109,13 @@ export function Quiz({
   if (!question) return null;
 
   return (
-    <section className="widget" id="check">
-        <div className="quiz-bar">
-          <b style={{ width: `${((index + (picked !== null ? 1 : 0)) / questions.length) * 100}%` }} />
-        </div>
-        <h3>
-          {heading} · {index + 1} of {questions.length}
-        </h3>
+    <section className="widget" id="check" data-quiz ref={root}>
+      <div className="quiz-bar">
+        <b style={{ width: `${((index + (picked !== null ? 1 : 0)) / questions.length) * 100}%` }} />
+      </div>
+      <h3>
+        {heading} · {index + 1} of {questions.length}
+      </h3>
       <p>{question.prompt}</p>
       {question.listen ? (
         <button
@@ -114,17 +134,23 @@ export function Quiz({
           const state = picked === null ? "" : choiceIndex === question.answer ? "right" : choiceIndex === picked ? "wrong" : "";
           return (
             <button key={choice} type="button" className={`choice ${state}`} onClick={() => choose(choiceIndex)}>
-              {choice}
+              <span className="choice-key" aria-hidden="true">
+                {choiceIndex + 1}
+              </span>
+              <span>{choice}</span>
             </button>
           );
         })}
       </div>
-      {picked !== null ? <p className="why">{question.why}</p> : null}
+      {picked !== null ? <p className="why" aria-live="polite">{question.why}</p> : null}
       {picked !== null ? (
         <button type="button" className="btn" onClick={next}>
           {index + 1 === questions.length ? "See the result" : "Next"}
         </button>
       ) : null}
+      <p className="kbd-hint">
+        Keys: <kbd>1</kbd>–<kbd>{question.choices.length}</kbd> to answer, <kbd>Enter</kbd> for next
+      </p>
     </section>
   );
 }
