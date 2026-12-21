@@ -30,8 +30,17 @@ function ScrollUp() {
 function Missing() {
   return (
     <div className="lesson">
+      <p className="eyebrow">Page not found</p>
       <h1>Nothing at this address.</h1>
-      <Link to="/">Back to the start</Link>
+      <p className="muted">The link may be old, or it has a typo. Every lesson is still on the path.</p>
+      <div className="hero-actions">
+        <Link className="btn" to="/path">
+          Open the 30-day path
+        </Link>
+        <Link className="btn ghost" to="/">
+          Back to the start
+        </Link>
+      </div>
     </div>
   );
 }
@@ -42,7 +51,7 @@ export default function App() {
       <BrowserRouter>
         <ScrollUp />
         <Shell>
-          <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
+          <Suspense fallback={<div className="page-loading" role="status">Loading…</div>}>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/path" element={<PathPage />} />

@@ -1,0 +1,23 @@
+{
+  "name": "Sargam · 30-day guitar course",
+  "short_name": "Sargam",
+  "description": "Learn why guitar shapes work: 30 short lessons, a tuner, fretboard and ear gyms, song loops, and an AI coach.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f2ea",
+  "theme_color": "#241b16",
+  "categories": ["education", "music"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Continue the path", "url": "/path", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tuner", "url": "/tune", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Fretboard gym", "url": "/gym", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
