@@ -1,98 +1,101 @@
 import { Link } from "react-router-dom";
+import type { CSSProperties } from "react";
 import { DAY_COUNT, DAYS } from "../theory.ts";
 import { useProgress } from "../progress.tsx";
+import { GROUPS } from "../nav.ts";
+import { Icon } from "../components/Icon.tsx";
+import { DayStrip } from "../components/DayStrip.tsx";
 
 export function HomePage() {
-  const { passed, stamps, gym, ear } = useProgress();
-  const next = DAYS.find((day) => !passed.includes(day.id)) ?? null;
+  const { passed, gym, ear, lastDay, streak, activeToday } = useProgress();
+  const firstOpen = DAYS.find((day) => !passed.includes(day.id)) ?? null;
+  const resume = lastDay !== null && !passed.includes(lastDay) ? DAYS.find((day) => day.id === lastDay) ?? firstOpen : firstOpen;
   const done = passed.length;
   const pct = Math.round((done / DAY_COUNT) * 100);
+  const started = done > 0 || lastDay !== null;
+  const units = [...new Set(DAYS.map((day) => day.unit))];
 
   return (
-    <div className="home">
-      <p className="eyebrow">{DAY_COUNT} days · guitar in your lap · letters A to G</p>
-      <h1>You can already play songs. This site teaches why the shapes work.</h1>
-      <p className="lede">
-        Think of the neck as a ruler. Each fret is one step. The letters C D E F G A B never move. A song picks one letter as home — the note that feels finished, like the last word of a sentence. A scale is which steps you are allowed to walk. A chord is three letters sounded together. Hindi film songs and English pop sit next to each other because they reuse the same loops, not because they speak a secret language.
-      </p>
-      {next ? (
-        <Link className="hero-card" to={`/day/${next.id}`}>
-          <em>{done === 0 ? "Start here" : "Continue"}</em>
-          <strong>
-            Day {next.id} · {next.title}
-          </strong>
-          <span>{next.promise}</span>
-          <i className="bar">
-            <b style={{ width: `${pct}%` }} />
-          </i>
-          <small>
-            {done} of {DAY_COUNT} days · {pct}%
-          </small>
-        </Link>
-      ) : (
-        <Link className="hero-card" to="/gym">
-          <em>Path complete</em>
-          <strong>Make the neck automatic</strong>
-          <span>The gym and the ear room are the rest of your life on the instrument.</span>
-        </Link>
-      )}
-      <div className="lab-grid">
-        <Link className="lab-tile" to="/train">
-          <em>AI</em>
-          <strong>Train</strong>
-          <span>Free AI coach. Ask anything.</span>
-        </Link>
-        <Link className="lab-tile" to="/tune">
-          <em>Strings</em>
-          <strong>Tune</strong>
-          <span>Standard, drop, open, DADGAD</span>
-        </Link>
-        <Link className="lab-tile" to="/gym">
-          <em>Fretboard</em>
-          <strong>Gym</strong>
-          <span>{gym.hits ? `${gym.hits} hits` : "Find every A, then every B…"}</span>
-        </Link>
-        <Link className="lab-tile" to="/ear">
-          <em>Listening</em>
-          <strong>Ear</strong>
-          <span>{ear.hits ? `${ear.hits} hits` : "Hear two notes. Name the gap."}</span>
-        </Link>
-        <Link className="lab-tile" to="/chords">
-          <em>Harmony</em>
-          <strong>Chords</strong>
-          <span>Bass first, then happy or sad</span>
-        </Link>
-        <Link className="lab-tile" to="/songs">
-          <em>Repertoire</em>
-          <strong>Songs</strong>
-          <span>Real titles. Loops you can move.</span>
-        </Link>
-        <Link className="lab-tile" to="/ragas">
-          <em>Collections</em>
-          <strong>Scales</strong>
-          <span>Hear a box, drill it, make your own</span>
-        </Link>
-        <Link className="lab-tile" to="/tests">
-          <em>Train more</em>
-          <strong>Tests</strong>
-          <span>Real songs. Find the scale.</span>
-        </Link>
-        <Link className="lab-tile" to="/practice">
-          <em>Mic optional</em>
-          <strong>Practice</strong>
-          <span>{stamps.includes("held-sa") ? "Home held in tune" : "Pick a home. Play one note."}</span>
-        </Link>
-        <Link className="lab-tile" to="/coach">
-          <em>Microphone</em>
-          <strong>Mic</strong>
-          <span>Play one string. See the letter.</span>
-        </Link>
-        <Link className="lab-tile" to="/watch">
-          <em>Teachers</em>
-          <strong>Videos</strong>
-          <span>Watch, then tap the neck</span>
-        </Link>
-      </div>
+    <div className="home-v2">
+      <section className="hero">
+        <div>
+          <p className="eyebrow">A 30-day guitar course · free · no account</p>
+          <h1>
+            You can already play songs. <em>Learn why the shapes work.</em>
+          </h1>
+          <p className="lede">
+            Think of the neck as a ruler: each fret is one step, and the letters C D E F G A B never move. A song picks one letter as home, a scale is
+            which steps you may walk, and a chord is three letters sounded together. Hindi film songs and English pop sit side by side because they
+            reuse the same loops.
+          </p>
+          <div className="hero-actions">
+            {resume ? (
+              <Link className="btn lg" to={`/day/${resume.id}`}>
+                {started ? `Continue · Day ${resume.id}` : "Start Day 1"}
+                <Icon name="right" size={18} />
+              </Link>
+            ) : (
+              <Link className="btn lg" to="/gym">
+                Keep the neck warm
+                <Icon name="right" size={18} />
+              </Link>
+            )}
+            <Link className="btn secondary lg" to="/tune">
+              <Icon name="gauge" size={18} />
+              Tune your guitar
+            </Link>
+          </div>
+          <ul className="hero-facts">
+            <li>
+              <b>30</b> short lessons
+            </li>
+            <li>
+              <b>59</b> song loops
+            </li>
+            <li>Tuner, ear and fretboard gyms, AI coach</li>
+          </ul>
+        </div>
+
+        <aside className="progress-card" aria-label="Your progress">
+          <div className="progress-top">
+            <div className="ring" style={{ "--pct": pct } as CSSProperties} role="img" aria-label={`${pct}% of the course done`}>
+              <span>{pct}%</span>
+            </div>
+            <div className="progress-stats">
+              <strong>
+                {done} of {DAY_COUNT} days
+              </strong>
+              <span>
+                {gym.hits + ear.hits > 0 ? `${gym.hits} gym hits · ${ear.hits} ear hits` : "Gym and ear scores show up here"}
+              </span>
+              <span className="streak">
+                <Icon name="flame" size={16} />
+                {streak > 0 ? `${streak}-day streak${activeToday ? "" : " · practice today to keep it"}` : "Start a streak today"}
+              </span>
+            </div>
+          </div>
+          <DayStrip passed={passed} current={resume?.id ?? null} />
+          {resume ? (
+            <Link className="next-up" to={`/day/${resume.id}`}>
+              <small>{started ? "Pick up where you left off" : "Your first lesson"}</small>
+              <strong>
+                Day {resume.id} · {resume.title}
+              </strong>
+              <span>{resume.promise}</span>
+              <span className="go">
+                {resume.minutes} min <Icon name="right" size={16} />
+              </span>
+            </Link>
+          ) : (
+            <div className="next-up">
+              <small>Path complete</small>
+              <strong>Make the neck automatic</strong>
+              <span>The gym and the ear room are the rest of your life on the instrument.</span>
+            </div>
+          )}
+        </aside>
+      </section>
+
       {done === DAY_COUNT ? (
         <aside className="certificate">
           <p className="eyebrow">Path complete</p>
@@ -100,24 +103,70 @@ export function HomePage() {
           <p>A new song starts with the note that feels finished. Then three melody notes. Then a capo if the shapes are hard. Keep the gym and the ear room warm.</p>
         </aside>
       ) : null}
-      <ol className="day-list">
-        {DAYS.map((day) => {
-          const clear = passed.includes(day.id);
+
+      <div className="section-head">
+        <h2>The 30-day path</h2>
+        <p>
+          Skip around freely. <Link to="/path">See every lesson</Link>
+        </p>
+      </div>
+      <div className="course-map">
+        {units.map((unit) => {
+          const days = DAYS.filter((day) => day.unit === unit);
+          const clear = days.filter((day) => passed.includes(day.id)).length;
           return (
-            <li key={day.id} className={clear ? "clear" : "open"}>
-              <Link to={`/day/${day.id}`}>
-                <span className="num">{day.id}</span>
+            <section key={unit} className="unit-card" aria-label={`${unit} unit`}>
+              <header>
+                <h3>{unit}</h3>
                 <span>
-                  <strong>{day.title}</strong>
-                  <em>
-                    {day.unit} · {day.kicker}
-                  </em>
+                  {clear}/{days.length}
                 </span>
-              </Link>
-            </li>
+              </header>
+              <ol className="unit-days">
+                {days.map((day) => {
+                  const isClear = passed.includes(day.id);
+                  const isNow = resume?.id === day.id;
+                  return (
+                    <li key={day.id}>
+                      <Link
+                        to={`/day/${day.id}`}
+                        className={isNow ? "now" : isClear ? "clear" : ""}
+                        title={`Day ${day.id} · ${day.title}`}
+                        aria-label={`Day ${day.id}: ${day.title}${isClear ? ", done" : ""}${isNow ? ", up next" : ""}`}
+                      >
+                        {day.id}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
           );
         })}
-      </ol>
+      </div>
+
+      <div className="section-head">
+        <h2>Tools for every day</h2>
+        <p>Open from day one. No lesson required.</p>
+      </div>
+      <div className="tool-groups">
+        {GROUPS.map((group) => (
+          <section key={group.id} className="tool-group" aria-labelledby={`tools-${group.id}`}>
+            <h3 id={`tools-${group.id}`}>{group.title}</h3>
+            <div className="lab-grid">
+              {group.links.map((link) => (
+                <Link key={link.to} className="lab-tile" to={link.to}>
+                  <span className="tile-icon">
+                    <Icon name={link.icon} />
+                  </span>
+                  <strong>{link.label}</strong>
+                  <span>{link.blurb}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

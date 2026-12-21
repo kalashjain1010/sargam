@@ -317,7 +317,7 @@ export function playProgression(
   void fire(jobs, mine).catch(() => undefined);
 }
 
-function click(when: number, accent: boolean): void {
+export function click(when: number, accent: boolean): void {
   const context = getCtx();
   const n = Math.max(32, Math.floor(context.sampleRate * 0.004));
   const buffer = context.createBuffer(1, n, context.sampleRate);

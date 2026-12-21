@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Harmonium } from "../components/Harmonium.tsx";
 import { PhraseCoach } from "../components/PhraseCoach.tsx";
 import { PitchCoach } from "../components/PitchCoach.tsx";
+import { Metronome } from "../components/Metronome.tsx";
 import { ScaleDrill } from "../components/ScaleLab.tsx";
 import { ScaleBox } from "../components/widgets.tsx";
 import { droneIsOn, playMidi, saMidiFor, startDrone, stopDrone, unlock } from "../audio.ts";
@@ -23,6 +24,7 @@ export function PracticePage() {
       <p className="lede">
         Home is the letter that feels like “done.” The neck lights one box — a small window of frets, not the whole guitar. Hear the box, then copy it with one finger per fret. Then run the drills: follow the gold light, walk in thirds, find a letter. Play one string into the mic if you want a check. A strum or a bend will look messy. That is honest: several notes, or a moving note, are not one target.
       </p>
+      <Metronome />
       <h2>Home</h2>
       <div className="chips">
         {GUITAR_KEYS.map((key) => (

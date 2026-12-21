@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { dayKey, streakFrom } from "./streak.ts";
 
 export type GymId = "hunt" | "flash" | "jump" | "strings" | "blitz";
 export type EarId = "interval" | "scale" | "quality" | "loop" | "degree";
@@ -14,13 +15,25 @@ type Save = {
   gym: GymSave;
   ear: EarSave;
   drills: Record<string, number>;
+  lastDay: number | null;
+  activity: string[];
 };
 
 const KEY = "sargam-course-v1";
+const ACTIVITY_CAP = 400;
 
 const blankGym = (): GymSave => ({ hunt: 0, flash: 0, jump: 0, strings: 0, blitz: 0, hits: 0 });
 const blankEar = (): EarSave => ({ interval: 0, scale: 0, quality: 0, loop: 0, degree: 0, hits: 0 });
-const blank = (): Save => ({ passed: [], stamps: [], saPc: 9, gym: blankGym(), ear: blankEar(), drills: {} });
+const blank = (): Save => ({
+  passed: [],
+  stamps: [],
+  saPc: 9,
+  gym: blankGym(),
+  ear: blankEar(),
+  drills: {},
+  lastDay: null,
+  activity: [],
+});
 
 function load(): Save {
   try {
@@ -39,10 +52,20 @@ function load(): Save {
               Object.entries(parsed.drills).filter((entry): entry is [string, number] => typeof entry[1] === "number"),
             )
           : {},
+      lastDay: typeof parsed.lastDay === "number" ? parsed.lastDay : null,
+      activity: Array.isArray(parsed.activity)
+        ? parsed.activity.filter((s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s))
+        : [],
     };
   } catch {
     return blank();
   }
+}
+
+function active(save: Save): Save {
+  const today = dayKey();
+  if (save.activity.includes(today)) return save;
+  return { ...save, activity: [...save.activity, today].slice(-ACTIVITY_CAP) };
 }
 
 type ProgressApi = {
@@ -52,13 +75,19 @@ type ProgressApi = {
   gym: GymSave;
   ear: EarSave;
   drills: Record<string, number>;
+  lastDay: number | null;
+  streak: number;
+  activeToday: boolean;
   pass: (day: number) => void;
+  unpass: (day: number) => void;
+  visitDay: (day: number) => void;
   stamp: (id: string) => void;
   setSa: (pc: number) => void;
   reset: () => void;
   recordGym: (id: GymId, score: number, hits?: number) => void;
   recordEar: (id: EarId, score: number, hits?: number) => void;
   recordDrill: (id: string, percent: number) => void;
+  markActive: () => void;
 };
 
 const ProgressContext = createContext<ProgressApi | null>(null);
@@ -78,37 +107,51 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       gym: save.gym,
       ear: save.ear,
       drills: save.drills,
+      lastDay: save.lastDay,
+      streak: streakFrom(save.activity),
+      activeToday: save.activity.includes(dayKey()),
       pass: (day) =>
         setSave((current) =>
-          current.passed.includes(day) ? current : { ...current, passed: [...current.passed, day].sort((a, b) => a - b) },
+          current.passed.includes(day)
+            ? current
+            : active({ ...current, passed: [...current.passed, day].sort((a, b) => a - b) }),
         ),
+      unpass: (day) => setSave((current) => ({ ...current, passed: current.passed.filter((n) => n !== day) })),
+      visitDay: (day) => setSave((current) => (current.lastDay === day ? current : { ...current, lastDay: day })),
       stamp: (id) =>
-        setSave((current) => (current.stamps.includes(id) ? current : { ...current, stamps: [...current.stamps, id] })),
+        setSave((current) => (current.stamps.includes(id) ? current : active({ ...current, stamps: [...current.stamps, id] }))),
       setSa: (pc) => setSave((current) => ({ ...current, saPc: pc })),
       reset: () => setSave(blank()),
       recordGym: (id, score, hits = 0) =>
-        setSave((current) => ({
-          ...current,
-          gym: {
-            ...current.gym,
-            [id]: Math.max(current.gym[id], score),
-            hits: current.gym.hits + hits,
-          },
-        })),
+        setSave((current) =>
+          active({
+            ...current,
+            gym: {
+              ...current.gym,
+              [id]: Math.max(current.gym[id], score),
+              hits: current.gym.hits + hits,
+            },
+          }),
+        ),
       recordEar: (id, score, hits = 0) =>
-        setSave((current) => ({
-          ...current,
-          ear: {
-            ...current.ear,
-            [id]: Math.max(current.ear[id], score),
-            hits: current.ear.hits + hits,
-          },
-        })),
+        setSave((current) =>
+          active({
+            ...current,
+            ear: {
+              ...current.ear,
+              [id]: Math.max(current.ear[id], score),
+              hits: current.ear.hits + hits,
+            },
+          }),
+        ),
       recordDrill: (id, percent) =>
-        setSave((current) => ({
-          ...current,
-          drills: { ...current.drills, [id]: Math.max(current.drills[id] ?? 0, percent) },
-        })),
+        setSave((current) =>
+          active({
+            ...current,
+            drills: { ...current.drills, [id]: Math.max(current.drills[id] ?? 0, percent) },
+          }),
+        ),
+      markActive: () => setSave((current) => active(current)),
     };
   }, [save]);
 
