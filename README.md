@@ -16,7 +16,7 @@ The app is all client-side. There is no account and no backend, and your progres
 - **Song lab**: 59 song "beds" (chord loops, not copied melodies) you can move to any key, with a guide to checking each one against the record.
 - **Scales and tests**: 15 scales as playable boxes, a scale builder, and quizzes that ask you to find the scale in a real song.
 - **Chords**: find a chord by its bass note, then decide whether it is bright or sad. Includes an open-chord dictionary and barre shapes.
-- **AI trainer**: chat with a coach that knows your progress. It works with no key (a free community model or the built-in offline coach), and you can add your own Gemini or Groq key, which stays in your browser.
+- **AI trainer**: chat with a coach that knows your progress. It works with no key using the built-in offline coach (or Chrome’s on-device model where available). Add a free Gemini or Groq key for open-ended answers; the key stays in your browser.
 - **Videos**: 11 hand-picked YouTube lessons, loaded only when you tap them.
 
 ## Tech
