@@ -224,6 +224,7 @@ export function TrainPage() {
       >
         <textarea
           rows={2}
+          aria-label="Message the AI coach"
           value={draft}
           placeholder="Ask, or say train me."
           onChange={(event) => setDraft(event.target.value)}
