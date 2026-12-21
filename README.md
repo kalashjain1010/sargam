@@ -1,32 +1,63 @@
-# React + TypeScript + Vite
+# Sargam
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A 30-day guitar theory course for people who can already strum a few songs but don't know why the shapes work. It uses plain English, letters on the fretboard, and Hindi film and English pop songs as practice material.
 
-Currently, two official plugins are available:
+**Live:** [sargam-theta.vercel.app](https://sargam-theta.vercel.app)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The app is all client-side. There is no account and no backend, and your progress is saved in your browser.
 
-## React Compiler
+## What's inside
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **30-day path**: one idea per day (pitch, keys, intervals, scales, chords, progressions, modes, barre shapes, CAGED, rhythm, ear training), each with interactive widgets and a short quiz.
+- **Tuner**: a microphone tuner with 15 tunings (standard, half/whole step down, drop, open, DADGAD, all fourths) and A = 440 / 432.
+- **Fretboard gym**: timed drills for finding letters on the neck (hunt, flash cards, jumps, strings, 60-second blitz).
+- **Ear room**: name intervals, scales, chord qualities, loops, and scale degrees by ear.
+- **Mic coach**: play one string or a short phrase and get told which letter you played and how far off it was.
+- **Song lab**: 59 song "beds" (chord loops, not copied melodies) you can move to any key, with a guide to checking each one against the record.
+- **Scales and tests**: 15 scales as playable boxes, a scale builder, and quizzes that ask you to find the scale in a real song.
+- **Chords**: find a chord by its bass note, then decide whether it is bright or sad. Includes an open-chord dictionary and barre shapes.
+- **AI trainer**: chat with a coach that knows your progress. It works with no key (a free community model or the built-in offline coach), and you can add your own Gemini or Groq key, which stays in your browser.
+- **Videos**: 11 hand-picked YouTube lessons, loaded only when you tap them.
 
-## Expanding the Oxlint configuration
+## Tech
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+- React 19, TypeScript 6, Vite 8, React Router 7
+- Web Audio API for playback, using recorded acoustic guitar samples in `public/guitar` with a CDN fallback
+- An autocorrelation pitch detector (`src/pitch.ts`) on `getUserMedia` for the tuner and mic coach
+- Routes are lazy-loaded, so each page ships as its own chunk
+- Linted with [oxlint](https://oxc.rs); deployed on Vercel (`vercel.json` rewrites client routes to `index.html`)
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Run locally
+
+Requires Node 22.12+. Vite 8 needs 20.19+, and `npm test` uses Node's built-in TypeScript stripping, which needs 22.6+.
+
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open http://localhost:5173. The microphone features need `localhost` or HTTPS.
+
+## Scripts
+
+| Command           | What it does                                               |
+| ----------------- | ---------------------------------------------------------- |
+| `npm run dev`     | Start the Vite dev server                                   |
+| `npm run build`   | Type-check (`tsc -b`) and build to `dist/`                  |
+| `npm run preview` | Serve the production build locally                          |
+| `npm test`        | Run the pitch, theory, and tuning unit tests                |
+| `npm run lint`    | Run oxlint                                                  |
+
+## Project layout
+
+```
+src/
+  pages/        one component per route (Path, Day, Tune, Gym, Ear, Songs, ...)
+  components/   Fretboard, Quiz, ScaleLab, PitchCoach, shared widgets
+  lessons*.tsx  day 1-30 lesson bodies
+  theory.ts     notes, intervals, chords, days, songs
+  pitch.ts      pitch detection
+  audio.ts      sample loading and playback
+  tutor.ts      AI trainer providers and offline fallback
+  progress.tsx  localStorage-backed progress
+```
