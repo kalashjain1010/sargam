@@ -1607,6 +1607,44 @@ th { font-size: var(--step--2); letter-spacing: 0.08em; text-transform: uppercas
   .metro .chips { margin-inline: 0; padding-inline: 0; }
 }
 
+/* Today session */
+.today-head { margin-bottom: var(--space-5); }
+.today-steps { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.today-steps button {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+}
+.today-steps button.on { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+.today-steps button.done { background: var(--success-soft); color: var(--success-ink); }
+.today-grid { display: grid; gap: var(--space-5); }
+.today-side, .today-main .btn { margin: 8px 8px 0 0; }
+.today-main .widget, .listen-check, .camera-check {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+.finding { font-size: var(--step-1); }
+.coach-asks { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--space-3) 0; }
+.keys-wrap { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; }
+.keys { position: relative; display: flex; min-width: 280px; height: 148px; }
+.white-key, .black-key { border: 1px solid var(--line-strong); background: #fff; color: #1f1813; }
+.white-key { flex: 1; border-radius: 0 0 8px 8px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
+.black-key { position: absolute; top: 0; width: 28px; height: 92px; background: #1f1813; color: #f6eee4; border-radius: 0 0 6px 6px; z-index: 1; font-size: 10px; }
+.white-key.lit, .black-key.lit { box-shadow: inset 0 -6px 0 var(--accent); }
+.white-key.bad, .black-key.bad { background: var(--danger-soft); }
+.camera-view { width: min(100%, 280px); border-radius: 12px; background: #000; margin-top: 8px; }
+.camera-view.is-off { display: none; }
+.listen-check, .camera-check { margin-top: var(--space-4); display: grid; gap: 8px; }
+@media (min-width: 960px) {
+  .today-grid { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.7fr); align-items: start; }
+  .today-side { position: sticky; top: calc(var(--header-h) + 12px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

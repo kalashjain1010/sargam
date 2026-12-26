@@ -4,8 +4,8 @@ import { FLAT_LINKS, GROUPS, linkFor } from "../nav.ts";
 import { useTheme } from "../theme.ts";
 import { Icon } from "./Icon.tsx";
 
-const BAR = ["/path", "/tune", "/gym", "/ear", "/songs", "/chords", "/train"].map(linkFor);
-const DOCK = ["/path", "/tune", "/gym", "/chords"].map(linkFor);
+const BAR = ["/", "/path", "/tune", "/gym", "/train"].map(linkFor);
+const DOCK = ["/", "/path", "/tune", "/train"].map(linkFor);
 
 function ThemeToggle() {
   const { theme, toggle } = useTheme();
@@ -60,7 +60,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </NavLink>
         <nav className="nav top-nav" aria-label="Main">
           {BAR.map((link) => (
-            <NavLink key={link.to} to={link.to} className={({ isActive }) => (isActive ? "active" : "")}>
+            <NavLink key={link.to} to={link.to} end={link.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
               {link.label}
             </NavLink>
           ))}
@@ -128,7 +128,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="dock-board">
           <div className="dock-slots">
             {DOCK.map((link) => (
-              <NavLink key={link.to} to={link.to} className={({ isActive }) => (isActive ? "active" : "")}>
+              <NavLink key={link.to} to={link.to} end={link.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
                 <Icon name={link.icon} size={22} />
                 {link.label}
               </NavLink>
