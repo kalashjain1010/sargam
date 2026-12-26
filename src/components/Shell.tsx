@@ -117,13 +117,15 @@ export function Shell({ children }: { children: ReactNode }) {
       <main className="page" id="main" tabIndex={-1}>
         {children}
       </main>
-      <footer className="foot">
-        <strong>Sargam</strong>
-        <p>
-          Twelve letters. Twelve frets until the letter comes back. A scale is a walking recipe. A chord is three letters stacked. A song is a loop
-          that can rest on one home. Count frets. Do not guess.
-        </p>
-      </footer>
+      {location.pathname === "/" || location.pathname.startsWith("/day/") ? null : (
+        <footer className="foot">
+          <strong>Sargam</strong>
+          <p>
+            Twelve letters. Twelve frets until the letter comes back. A scale is a walking recipe. A chord is three letters stacked. A song is a loop
+            that can rest on one home. Count frets. Do not guess.
+          </p>
+        </footer>
+      )}
       <nav className="dock" aria-label="Quick">
         <div className="dock-board">
           <div className="dock-slots">

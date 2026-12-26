@@ -47,6 +47,18 @@ export function keyFinding(played: number, target: number): Finding {
   };
 }
 
+/** Same letter again only counts when the lesson asked for the higher octave. */
+export function higherKeyFinding(played: number, target: number, midi: number, prevMidi: number | null): Finding {
+  const base = keyFinding(played, target);
+  if (!base.ok || prevMidi === null || midi > prevMidi) return base;
+  return {
+    ok: false,
+    unclear: false,
+    line: `That ${noteName(played)} is the same height as the last one.`,
+    fix: `Press the next ${noteName(target)} to the right. Same letter, higher.`,
+  };
+}
+
 export function strumFinding(onsets: number[], bpm: number): Finding {
   if (onsets.length < 4) {
     return { ok: false, unclear: true, line: "I did not hear enough strums to judge the time.", fix: "Strum once on each click, four times." };

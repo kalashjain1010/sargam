@@ -1,6 +1,6 @@
 import { courseProblems, DAY_COUNT, LESSONS, lessonById } from "./course.ts";
 import { songById } from "./theory.ts";
-import { cameraFinding, keyFinding, noteFinding, strumFinding } from "./teacher.ts";
+import { cameraFinding, higherKeyFinding, keyFinding, noteFinding, strumFinding } from "./teacher.ts";
 import { diagnosePitch } from "./coach.ts";
 
 function assert(cond: boolean, message: string) {
@@ -47,6 +47,11 @@ assert(flat.kind === "flat", `expected flat, got ${flat.kind}`);
 
 const key = keyFinding(5, 4);
 assert(!key.ok && key.line.includes("F") && key.line.includes("E"), key.line);
+
+const sameHeight = higherKeyFinding(0, 0, 48, 48);
+assert(!sameHeight.ok && sameHeight.fix.includes("higher"), sameHeight.line);
+const octaveUp = higherKeyFinding(0, 0, 60, 48);
+assert(octaveUp.ok, octaveUp.line);
 
 const strum = strumFinding([0, 800, 1600, 2400], 75);
 assert(strum.ok, strum.line);
