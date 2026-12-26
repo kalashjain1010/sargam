@@ -15,10 +15,10 @@ export function PathPage() {
       <div className="path-hero">
         <div>
           <p className="eyebrow">The path</p>
-          <h1>One idea a day. Stay as long as you want.</h1>
+          <h1>One idea a day. About 35 minutes.</h1>
           <p className="lede">
-            Each day is one idea, then a short check. Skip around: nothing is locked behind a pass, and marks are only a reminder for this browser.
-            Songs, gym, ear, chords, videos, and practice are open from day one.
+            Each day has a review, one idea, a guitar task, a Casio task, a song loop, and a check. A day marks done after the check.
+            Tools stay open from day one.
           </p>
         </div>
         <div className="path-summary">

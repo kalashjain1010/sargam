@@ -8,7 +8,8 @@ export const GROUPS: { id: string; title: string; hint: string; links: NavLinkIt
     title: "Learn",
     hint: "The course",
     links: [
-      { to: "/path", label: "Path", blurb: "30 days, one idea at a time", icon: "book" },
+      { to: "/", label: "Today", blurb: "The 35-minute lesson", icon: "book" },
+      { to: "/path", label: "Path", blurb: "60 days, one idea at a time", icon: "book" },
       { to: "/watch", label: "Videos", blurb: "Watch, then tap the neck", icon: "video" },
       { to: "/train", label: "Train", blurb: "Ask the AI coach", icon: "spark" },
     ],

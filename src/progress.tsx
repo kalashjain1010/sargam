@@ -17,9 +17,10 @@ type Save = {
   drills: Record<string, number>;
   lastDay: number | null;
   activity: string[];
+  misses: number[];
 };
 
-const KEY = "sargam-course-v1";
+const KEY = "sargam-course-v2";
 const ACTIVITY_CAP = 400;
 
 const blankGym = (): GymSave => ({ hunt: 0, flash: 0, jump: 0, strings: 0, blitz: 0, hits: 0 });
@@ -33,6 +34,7 @@ const blank = (): Save => ({
   drills: {},
   lastDay: null,
   activity: [],
+  misses: [],
 });
 
 function load(): Save {
@@ -53,6 +55,7 @@ function load(): Save {
             )
           : {},
       lastDay: typeof parsed.lastDay === "number" ? parsed.lastDay : null,
+      misses: Array.isArray(parsed.misses) ? parsed.misses.filter((n) => typeof n === "number" && n >= 0 && n < 12) : [],
       activity: Array.isArray(parsed.activity)
         ? parsed.activity.filter((s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s))
         : [],
@@ -76,6 +79,7 @@ type ProgressApi = {
   ear: EarSave;
   drills: Record<string, number>;
   lastDay: number | null;
+  misses: number[];
   streak: number;
   activeToday: boolean;
   pass: (day: number) => void;
@@ -88,6 +92,8 @@ type ProgressApi = {
   recordEar: (id: EarId, score: number, hits?: number) => void;
   recordDrill: (id: string, percent: number) => void;
   markActive: () => void;
+  miss: (pc: number) => void;
+  clearMiss: (pc: number) => void;
 };
 
 const ProgressContext = createContext<ProgressApi | null>(null);
@@ -108,6 +114,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       ear: save.ear,
       drills: save.drills,
       lastDay: save.lastDay,
+      misses: save.misses,
       streak: streakFrom(save.activity),
       activeToday: save.activity.includes(dayKey()),
       pass: (day) =>
@@ -152,6 +159,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           }),
         ),
       markActive: () => setSave((current) => active(current)),
+      miss: (pc) =>
+        setSave((current) => {
+          const note = ((pc % 12) + 12) % 12;
+          if (current.misses.includes(note)) return current;
+          return active({ ...current, misses: [...current.misses, note].slice(-8) });
+        }),
+      clearMiss: (pc) =>
+        setSave((current) => ({ ...current, misses: current.misses.filter((note) => note !== ((pc % 12) + 12) % 12) })),
     };
   }, [save]);
 

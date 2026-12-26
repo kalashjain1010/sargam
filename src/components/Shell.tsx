@@ -4,8 +4,8 @@ import { FLAT_LINKS, GROUPS, linkFor } from "../nav.ts";
 import { useTheme } from "../theme.ts";
 import { Icon } from "./Icon.tsx";
 
-const BAR = ["/path", "/tune", "/gym", "/ear", "/songs", "/chords", "/train"].map(linkFor);
-const DOCK = ["/path", "/tune", "/gym", "/chords"].map(linkFor);
+const BAR = ["/", "/path", "/tune", "/gym", "/train"].map(linkFor);
+const DOCK = ["/", "/path", "/tune", "/train"].map(linkFor);
 
 function ThemeToggle() {
   const { theme, toggle } = useTheme();
@@ -60,7 +60,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </NavLink>
         <nav className="nav top-nav" aria-label="Main">
           {BAR.map((link) => (
-            <NavLink key={link.to} to={link.to} className={({ isActive }) => (isActive ? "active" : "")}>
+            <NavLink key={link.to} to={link.to} end={link.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
               {link.label}
             </NavLink>
           ))}
@@ -117,18 +117,20 @@ export function Shell({ children }: { children: ReactNode }) {
       <main className="page" id="main" tabIndex={-1}>
         {children}
       </main>
-      <footer className="foot">
-        <strong>Sargam</strong>
-        <p>
-          Twelve letters. Twelve frets until the letter comes back. A scale is a walking recipe. A chord is three letters stacked. A song is a loop
-          that can rest on one home. Count frets. Do not guess.
-        </p>
-      </footer>
+      {location.pathname === "/" || location.pathname.startsWith("/day/") ? null : (
+        <footer className="foot">
+          <strong>Sargam</strong>
+          <p>
+            Twelve letters. Twelve frets until the letter comes back. A scale is a walking recipe. A chord is three letters stacked. A song is a loop
+            that can rest on one home. Count frets. Do not guess.
+          </p>
+        </footer>
+      )}
       <nav className="dock" aria-label="Quick">
         <div className="dock-board">
           <div className="dock-slots">
             {DOCK.map((link) => (
-              <NavLink key={link.to} to={link.to} className={({ isActive }) => (isActive ? "active" : "")}>
+              <NavLink key={link.to} to={link.to} end={link.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
                 <Icon name={link.icon} size={22} />
                 {link.label}
               </NavLink>

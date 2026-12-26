@@ -218,6 +218,35 @@ export function playMidi(midi: number, _dur = 0.85, delay = 0, gain = 0.2): void
   void fire([{ midi, delay, gain }], token).catch(() => undefined);
 }
 
+/** Casio-like tone. No piano samples in the repo, so this is a short synthesized key. */
+export function playPiano(midi: number, dur = 0.7, delay = 0, gain = 0.16): void {
+  const context = getCtx();
+  const when = context.currentTime + 0.02 + delay;
+  const freq = midiHz(midi);
+  const out = context.createGain();
+  out.gain.setValueAtTime(0.0001, when);
+  out.gain.exponentialRampToValueAtTime(Math.max(0.0008, gain), when + 0.012);
+  out.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  const partials = [1, 2, 3, 4];
+  const weights = [1, 0.35, 0.12, 0.05];
+  partials.forEach((partial, index) => {
+    const osc = context.createOscillator();
+    osc.type = index === 0 ? "triangle" : "sine";
+    osc.frequency.value = freq * partial;
+    const amp = context.createGain();
+    amp.gain.value = weights[index] ?? 0.05;
+    osc.connect(amp);
+    amp.connect(out);
+    osc.start(when);
+    osc.stop(when + dur + 0.02);
+  });
+  out.connect(bus());
+}
+
+export function playPianoWalk(midis: number[], step = 0.32): void {
+  midis.forEach((midi, index) => playPiano(midi, 0.55, index * step, 0.15));
+}
+
 function fretJobs(frets: (number | null)[], delay0: number, gap: number, hold?: number): Job[] {
   const midis = gripToMidis(frets);
   const jobs: Job[] = [];

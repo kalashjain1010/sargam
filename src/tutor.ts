@@ -37,6 +37,7 @@ export type StudentSnap = {
   gymHits: number;
   ear: { interval: number; scale: number; quality: number; loop: number; degree: number; hits: number };
   heldHome: boolean;
+  finding?: string;
 };
 
 export type TutorSettings = {
@@ -48,7 +49,7 @@ export type TutorSettings = {
 const SETTINGS_KEY = "sargam-tutor-settings-v1";
 const PHRASE_IDS = new Set(PHRASE_JOBS.map((job) => job.id));
 
-const SYSTEM = `You are Sargam's guitar trainer. The student already has a 30-day path, a fretboard gym, an ear gym, a microphone coach, a chord lab, scales, songs, and videos inside this same app.
+const SYSTEM = `You are Sargam's guitar and Casio teacher. The student has a 60-day path. Each day has a guitar task, a Casio task, a song loop, and a check.
 
 - The student plays a steel-string acoustic guitar (not electric). Examples should assume open chords, capo, and a wooden body.
 
@@ -106,7 +107,8 @@ Next day: ${next}
 Home letter in practice: ${snap.saName}
 Gym hits: ${snap.gymHits}
 Ear bests: intervals ${snap.ear.interval}, scales ${snap.ear.scale}, quality ${snap.ear.quality}, loops ${snap.ear.loop}, degrees ${snap.ear.degree} (total hits ${snap.ear.hits})
-Held home in tune: ${snap.heldHome ? "yes" : "not yet"}`;
+Held home in tune: ${snap.heldHome ? "yes" : "not yet"}
+Last teacher finding: ${snap.finding || "none"}`;
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -541,6 +543,7 @@ export function studentSnap(input: {
   gymHits: number;
   ear: StudentSnap["ear"];
   heldHome: boolean;
+  finding?: string;
 }): StudentSnap {
   const next = DAYS.find((day) => (day.id === 1 || input.passed.includes(day.id - 1)) && !input.passed.includes(day.id)) ?? null;
   return {
@@ -551,5 +554,6 @@ export function studentSnap(input: {
     gymHits: input.gymHits,
     ear: input.ear,
     heldHome: input.heldHome,
+    finding: input.finding,
   };
 }

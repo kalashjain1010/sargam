@@ -69,40 +69,7 @@ export type DayMeta = {
   unit: string;
 };
 
-export const DAYS: DayMeta[] = [
-  { id: 1, unit: "Foundation", title: "Fret 12 is the same letter", kicker: "Pitch", minutes: 12, promise: "Open E, then fret 12. Same letter, just higher — like folding a string in half." },
-  { id: 2, unit: "Foundation", title: "Home is a choice", kicker: "Keys", minutes: 14, promise: "C D E F G A B never move. Home can. A capo is just “start the song two stairs higher.”" },
-  { id: 3, unit: "Foundation", title: "Songs are distances", kicker: "Intervals", minutes: 15, promise: "A 5th is 7 frets. A major 3rd is 4. A minor 3rd is 3. Count on one string. Do not guess." },
-  { id: 4, unit: "Foundation", title: "The major scale walk", kicker: "Major", minutes: 14, promise: "From any letter: skip, skip, next, skip, skip, skip, next. That walk is G, C, D, A, and E." },
-  { id: 5, unit: "Foundation", title: "Three different minors", kicker: "Minor", minutes: 16, promise: "“Sad” is not one box. Check the 6th and the 2nd. One fret changes the whole mood." },
-  { id: 6, unit: "Foundation", title: "A chord is three letters", kicker: "Harmony", minutes: 15, promise: "C major is C, E, and G. The cowboy shape is just one way to grab those three." },
-  { id: 7, unit: "Songs", title: "The loop under the song", kicker: "Progressions", minutes: 14, promise: "G–D–Em–C and Am–F–C–G are the same family with a different front door." },
-  { id: 8, unit: "Songs", title: "Find the key yourself", kicker: "Method", minutes: 16, promise: "Find the note a line can rest on. Then count three melody notes in frets. That is the key." },
-  { id: 9, unit: "Songs", title: "The five-note box", kicker: "Pentatonic", minutes: 14, promise: "A minor pentatonic and C major pentatonic are the same dots. Home moved three frets." },
-  { id: 10, unit: "Songs", title: "Same notes, new home", kicker: "Modes", minutes: 18, promise: "Play C major, then rest on D. You did not learn new notes. You moved home. That is a mode." },
-  { id: 11, unit: "Songs", title: "Three songs, one test each", kicker: "Tells", minutes: 16, promise: "Raised 4th, flat 7th, or a minor home. One check each. Romance is not a scale." },
-  { id: 12, unit: "Songs", title: "Play it back", kicker: "Check", minutes: 15, promise: "Name the distance, name the letter, hold the note. A new song starts with a question." },
-  { id: 13, unit: "Harmony", title: "How to find the chords", kicker: "By ear", minutes: 18, promise: "Bass first, then happy or sad (the 3rd), then the family. Tabs become optional." },
-  { id: 14, unit: "Harmony", title: "Two shapes, twelve keys", kicker: "Barre", minutes: 16, promise: "Slide the open E shape. Slide the open A shape. That is most of the neck." },
-  { id: 15, unit: "Harmony", title: "Add one more note", kicker: "Sevenths", minutes: 15, promise: "A triad plus one extra. Dominant 7 pulls. Major 7 sits. Minor 7 is smoky." },
-  { id: 16, unit: "Harmony", title: "The circle of fifths", kicker: "Keys", minutes: 16, promise: "Clockwise is 7 frets up. Neighbors are the chords a song actually uses." },
-  { id: 17, unit: "Harmony", title: "How a phrase ends", kicker: "Cadence", minutes: 14, promise: "V–I finishes. IV–I says amen. V–vi ducks. The last two chords are the period." },
-  { id: 18, unit: "Harmony", title: "The same C, five photos", kicker: "CAGED", minutes: 18, promise: "Five grips for one C major chord along the neck. Two is enough to start." },
-  { id: 19, unit: "Groove", title: "Count before you strum", kicker: "Rhythm", minutes: 14, promise: "4/4, 3/4, and 6/8 are different rooms. The right hand only makes sense after the count." },
-  { id: 20, unit: "Groove", title: "Why Am songs use E7", kicker: "Minor V", minutes: 16, promise: "Raise one note in a minor scale and V becomes major. That is the E or E7 in Am songs." },
-  { id: 21, unit: "Ear", title: "Hear the distance", kicker: "Intervals", minutes: 16, promise: "Two notes. Count the frets in your head. Then name it in English." },
-  { id: 22, unit: "Ear", title: "Hear happy or sad", kicker: "Chords", minutes: 15, promise: "Major, minor, dominant 7, diminished. Listen for the 3rd, then the extra note." },
-  { id: 23, unit: "Ear", title: "Hear the loop", kicker: "Progressions", minutes: 16, promise: "Three families cover most of the song lab. Name which one you are in." },
-  { id: 24, unit: "Ear", title: "Power chords", kicker: "Rock", minutes: 12, promise: "Two notes: root and 5th. No 3rd, so not major or minor. Move the two-fret shape." },
-  { id: 25, unit: "Mastery", title: "One finger changes the vowel", kicker: "Color", minutes: 14, promise: "Sus4 wants to fall. Add9 sparkles. Same grip, one finger moved." },
-  { id: 26, unit: "Mastery", title: "One string, seven modes", kicker: "Modes", minutes: 16, promise: "Walk skip-skip-next on one string. Start on a new fret. That is every church mode." },
-  { id: 27, unit: "Mastery", title: "Capo is addition", kicker: "Capo", minutes: 12, promise: "Capo 2 plus G shapes = A. The song did not change. Your hands did." },
-  { id: 28, unit: "Mastery", title: "A visitor that points", kicker: "Borrow", minutes: 16, promise: "A D major chord in C major is “V of V.” It is not random. It points at G." },
-  { id: 29, unit: "Mastery", title: "A new song, no chart", kicker: "By ear", minutes: 18, promise: "Home, quality, three melody notes, family, capo. That is the whole method." },
-  { id: 30, unit: "Mastery", title: "Master check", kicker: "Exam", minutes: 20, promise: "Intervals, modes, loops, barre math, and a song nobody handed you." },
-];
-
-export const DAY_COUNT = DAYS.length;
+export { DAY_COUNT, DAYS } from "./course.ts";
 
 export type Raga = {
   id: string;

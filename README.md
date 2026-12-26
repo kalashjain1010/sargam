@@ -1,6 +1,6 @@
 # Sargam
 
-A 30-day guitar theory course for people who can already strum a few songs but don't know why the shapes work. It uses plain English, letters on the fretboard, and Hindi film and English pop songs as practice material.
+A 60-day guitar and Casio teacher for people who can already play some chords but do not yet know how songs are built. Each day is about 35 minutes: review, one idea, guitar, Casio, a song loop, and a check.
 
 **Live:** [sargam-theta.vercel.app](https://sargam-theta.vercel.app)
 
@@ -8,7 +8,8 @@ The app is all client-side. There is no account and no backend, and your progres
 
 ## What's inside
 
-- **30-day path**: one idea per day (pitch, keys, intervals, scales, chords, progressions, modes, barre shapes, CAGED, rhythm, ear training), each with interactive widgets and a short quiz.
+- **Today**: a guided 35-minute lesson. The teacher plays the model, you play, and a wrong note or wrong key is named. Mic, camera, and an AI key are optional.
+- **60-day path**: notes, chords, how a song is built, Bollywood and Hollywood loops, and both Indian and Western names for the same ideas.
 - **Tuner**: a microphone tuner with 15 tunings (standard, half/whole step down, drop, open, DADGAD, all fourths) and A = 440 / 432.
 - **Fretboard gym**: timed drills for finding letters on the neck (hunt, flash cards, jumps, strings, 60-second blitz).
 - **Ear room**: name intervals, scales, chord qualities, loops, and scale degrees by ear.
